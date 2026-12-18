@@ -115,6 +115,13 @@ Describe 'Get-DmarcConfidence' {
         $r.Candidates.Count | Should -Be 2
     }
 
+    It 'returns unknown when two providers tie on weak evidence' {
+        $evidence = @((E 'a' 'Dkim' 'Weak'), (E 'b' 'Network' 'Weak'))
+        $r = InModuleScope PS-DMARC -Parameters @{ Evidence = $evidence } { param($Evidence) Get-DmarcConfidence -Evidence $Evidence }
+        $r.Level | Should -Be 'unknown'
+        $r.Conflicts.Count | Should -Be 1
+    }
+
     It 'keeps the stronger provider when the rival is only low' {
         $evidence = @((E 'a' 'Network' 'Strong'), (E 'a' 'Envelope' 'Medium'), (E 'b' 'Ptr' 'Weak'))
         $r = InModuleScope PS-DMARC -Parameters @{ Evidence = $evidence } { param($Evidence) Get-DmarcConfidence -Evidence $Evidence }

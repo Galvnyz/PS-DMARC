@@ -16,6 +16,12 @@ function Save-DmarcConsentBaseline {
             grants for this user or for all principals, if the directory lets
             the user read them
 
+        The baseline can only be read after signing in, so a grant that the
+        first sign-in created or extended (Mail.Read.Shared) already shows
+        here. Close-out therefore removes grants and scopes that appear after
+        the baseline, and only removes the engagement's own scopes from a
+        baseline grant when the technician asks (-RemoveEngagementScopes).
+
         If the grants cannot be read, the baseline says so and a warning is
         shown; nothing fails. Only runs once: an existing baseline is kept.
 
@@ -44,11 +50,13 @@ function Save-DmarcConsentBaseline {
         TenantId           = $Connection.TenantId
         Environment        = $Connection.Environment
         Account            = $Connection.Account
+        Mailbox            = if ($Connection.PSObject.Properties['Mailbox']) { $Connection.Mailbox } else { $null }
         ClientAppId        = $appId
         TokenScopes        = @($Connection.Scopes)
         UserId             = $null
         ServicePrincipalId = $null
         Grants             = @()
+        RecordedAfterSignIn = $true
         Status             = 'Recorded'
         Reason             = $null
     }

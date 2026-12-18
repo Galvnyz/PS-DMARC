@@ -67,7 +67,7 @@ Once published: `Install-Module PS-DMARC -Scope CurrentUser -AllowPrerelease`.
 | `Test-DmarcReadiness` | Available | Explains whether evidence supports the next policy stage (`t=y` staging, never `pct`), what blocks it, and the exact proposed record. Never changes DNS. |
 | `Add-DmarcSenderDecision` | Available | Records the organization's decision about a sending stream (approve, exception, revoke) with owner, purpose, rationale and expiry. |
 | `Add-DmarcReadinessApproval` | Available | Records the organization's approval and rollback plan for the next policy stage. |
-| `Remove-DmarcAssessmentAccess` | Planned | Removes the consent grant and mailbox access created for the engagement. |
+| `Remove-DmarcAssessmentAccess` | Available | Close-out: compares the tenant's Graph consent with the baseline, removes only the grants and scopes the engagement created (`-WhatIf`, confirms each change), lists the mailbox permission to remove, and writes a close-out record. |
 
 ### A typical engagement
 
@@ -93,6 +93,10 @@ Add-DmarcSenderDecision -Path $folder -Organization 'Example' -Domain example.or
 Add-DmarcReadinessApproval -Path $folder -Domain example.org -Stage quarantine-test `
     -ApprovedBy 'IT director' -RollbackPlan 'Republish p=none; TTL is 300 seconds'
 Test-DmarcReadiness -InputPath $folder -Domain example.org -Offline
+
+# Close-out (an administrator signs in): see what would change, then do it
+Remove-DmarcAssessmentAccess -TenantId $tenant -InputPath $folder -WhatIf
+Remove-DmarcAssessmentAccess -TenantId $tenant -InputPath $folder
 ```
 
 Attribution and readiness rules are in [attribution rules](docs/attribution-rules.md)

@@ -6,6 +6,18 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added (v0.4 pilot readiness)
+
+- `Remove-DmarcAssessmentAccess`: close-out against the consent baseline. Removes grants created during the engagement and scopes added to existing grants, keeps what existed before (`-RemoveEngagementScopes` to remove Mail.Read.Shared from a baseline grant), lists mailbox permissions and a new service principal as manual steps with exact commands, and writes a close-out record. `-WhatIf`, ConfirmImpact High.
+- Error-path tests: tenant mismatch stops before retrieval in every signed-in command, missing scope, expired token and lost mailbox access give clear errors, unverified external `rua` blocks readiness.
+- Edge-case fixture matrix: legacy and RFC 9990 together, `psl` versus tree walk, malformed archives and duplicates, IPv6 and shared infrastructure, multiple DKIM signatures, forwarding and missing report periods.
+- `docs/pilot-runbook.md` for the Commercial and GCC/GCC High pilots.
+
+### Changed
+
+- Two providers tied for the best match now give *unknown* instead of picking one alphabetically.
+- The consent baseline records the collection mailbox.
+
 ### Added (v0.3 attribution and readiness)
 
 - Provider catalog with 10 verified providers, `dkimDomains`, `rdapNames` and `shared` fields, review expiry, and local catalogs (`-CatalogPath`).

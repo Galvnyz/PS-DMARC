@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Synthetic fixture. Reserved domains and documentation IP ranges only.
+     Legacy RFC 7489 daily report; the pair leaves a gap of three days. -->
+<feedback>
+  <report_metadata>
+    <org_name>gap-receiver.example.com</org_name>
+    <email>dmarc-noreply@gap-receiver.example.com</email>
+    <report_id>synthetic-matrix-gap-0001</report_id>
+    <date_range>
+      <begin>1796083200</begin>
+      <end>1796169599</end>
+    </date_range>
+  </report_metadata>
+  <policy_published>
+    <domain>example.net</domain>
+    <adkim>r</adkim>
+    <aspf>r</aspf>
+    <p>none</p>
+    <sp>none</sp>
+    <pct>100</pct>
+  </policy_published>
+  <record>
+    <row>
+      <source_ip>203.0.113.40</source_ip>
+      <count>5</count>
+      <policy_evaluated>
+        <disposition>none</disposition>
+        <dkim>pass</dkim>
+        <spf>pass</spf>
+      </policy_evaluated>
+    </row>
+    <identifiers>
+      <header_from>example.net</header_from>
+    </identifiers>
+    <auth_results>
+      <dkim>
+        <domain>example.net</domain>
+        <selector>s1</selector>
+        <result>pass</result>
+      </dkim>
+      <spf>
+        <domain>example.net</domain>
+        <result>pass</result>
+      </spf>
+    </auth_results>
+  </record>
+</feedback>

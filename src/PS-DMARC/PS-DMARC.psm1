@@ -42,6 +42,7 @@ $script:PSDmarcConfig = [ordered]@{
     # Graph: the delegated scope used for collection, and the first-party
     # "Microsoft Graph Command Line Tools" app that Connect-MgGraph signs in with.
     GraphScope                = 'Mail.Read.Shared'
+    CloseOutScope             = 'DelegatedPermissionGrant.ReadWrite.All'
     GraphCliAppId             = '14d82eec-204b-4c2f-b7e8-296a70dab67e'
     GraphMaxRetries           = 6
     GraphMaxRetryDelaySeconds = 120

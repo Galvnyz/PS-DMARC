@@ -14,8 +14,9 @@ function Get-DmarcConfidence {
           low     only Weak items, or Medium items from a single family
           unknown no evidence, or conflicting evidence
 
-        Conflict: when a second provider also reaches medium or higher, the
-        result is unknown and both are recorded. A match is never forced.
+        Conflict: when a second provider also reaches medium or higher, or
+        ties with the best candidate, the result is unknown and both are
+        recorded. A match is never forced.
         Levels are rule-based and are not calibrated probabilities.
     #>
     [CmdletBinding()]
@@ -48,8 +49,8 @@ function Get-DmarcConfidence {
         return [pscustomobject]@{ ProviderId = $null; Level = 'unknown'; Candidates = @(); Conflicts = @() }
     }
     $best = $candidates[0]
-    $rivals = @($candidates | Select-Object -Skip 1 | Where-Object { $rank[$_.Level] -ge 2 })
-    if ($rivals.Count -gt 0 -and $rank[$best.Level] -ge 2) {
+    $rivals = @($candidates | Select-Object -Skip 1 | Where-Object { $rank[$_.Level] -ge 2 -or $_.Score -eq $best.Score })
+    if ($rivals.Count -gt 0 -and ($rank[$best.Level] -ge 2 -or @($rivals | Where-Object Score -EQ $best.Score).Count -gt 0)) {
         foreach ($rival in $rivals) {
             $conflicts.Add("Evidence points to both $($best.ProviderId) ($($best.Level)) and $($rival.ProviderId) ($($rival.Level)).")
         }

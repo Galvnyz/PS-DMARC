@@ -41,8 +41,9 @@ For each candidate provider:
 | low | anything else (only Weak items, or Medium items from one family) |
 | unknown | no evidence, or conflicting evidence |
 
-**Conflicts.** When two providers both reach medium or better, the stream
-is *unknown* and both candidates are shown. A match is never forced.
+**Conflicts.** When two providers both reach medium or better, or two
+providers tie for the best match, the stream is *unknown* and the candidates
+are shown. A match is never forced.
 
 **Low matches** are named "Possibly <provider> (weak evidence only)" and are
 kept apart from medium and high matches for the same provider.

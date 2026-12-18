@@ -31,16 +31,18 @@ function Connect-DmarcGraph {
         # Expected technician account (UPN). When given, any other account stops the run.
         [string] $Account,
 
-        [Parameter(Mandatory)]
-        [string] $Mailbox
+        # Collection mailbox to check. Not needed for close-out.
+        [string] $Mailbox,
+
+        # Delegated scopes to request. Defaults to Mail.Read.Shared.
+        [string[]] $Scope = @($script:PSDmarcConfig.GraphScope)
     )
 
     if (-not (Test-DmarcGraphModule)) {
         throw (New-DmarcError -ErrorId 'GraphModuleMissing' -Category NotInstalled -Message 'Microsoft.Graph.Authentication is not installed. Run: Install-Module Microsoft.Graph.Authentication -Scope CurrentUser')
     }
 
-    $scope = $script:PSDmarcConfig.GraphScope
-    Invoke-DmarcMgConnect -TenantId $TenantId -Environment $Environment -Scopes @($scope)
+    Invoke-DmarcMgConnect -TenantId $TenantId -Environment $Environment -Scopes $Scope
     $context = Get-DmarcMgContext
 
     $fail = {
@@ -63,12 +65,14 @@ function Connect-DmarcGraph {
     if ($Account -and "$($context.Account)" -ne $Account) {
         & $fail 'AccountMismatch' "Signed in as $($context.Account), but -Account is $Account."
     }
-    if (@($context.Scopes) -notcontains $scope) {
-        & $fail 'ScopeMissing' "The token does not include $scope (scopes: $(@($context.Scopes) -join ', ')). An administrator may need to grant consent." 'PermissionDenied'
+    $missing = @($Scope | Where-Object { @($context.Scopes) -notcontains $_ })
+    if ($missing.Count -gt 0) {
+        & $fail 'ScopeMissing' "The token does not include $($missing -join ', ') (scopes: $(@($context.Scopes) -join ', ')). An administrator may need to grant consent." 'PermissionDenied'
     }
 
-    $escaped = [uri]::EscapeDataString($Mailbox)
-    foreach ($folder in $script:PSDmarcConfig.CollectionFolders) {
+    $folders = if ($Mailbox) { $script:PSDmarcConfig.CollectionFolders } else { @() }
+    $escaped = [uri]::EscapeDataString("$Mailbox")
+    foreach ($folder in $folders) {
         try {
             $null = Invoke-DmarcGraphRequest -Uri "v1.0/users/$escaped/mailFolders/$($folder.ToLowerInvariant())?`$select=id"
         }

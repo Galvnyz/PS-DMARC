@@ -24,7 +24,8 @@ Never commit it.
     proposed-records.csv   Proposed DNS records (also .json), for the organization to approve
     collection-checklist.md
     hygiene.json
-  manifests/               One manifest per run: <timestamp>-<command>.json
+  manifests/               One manifest per run: <timestamp>-<command>.json,
+                           and closeout-<timestamp>.json from Remove-DmarcAssessmentAccess
   manifest.json            The latest run's manifest
   consent-baseline.json    Graph consent state at the engagement's first sign-in
 ```

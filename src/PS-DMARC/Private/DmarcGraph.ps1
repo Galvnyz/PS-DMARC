@@ -4,7 +4,7 @@
 function Invoke-DmarcMgConnect {
     <#
     .SYNOPSIS
-        Signs in to Microsoft Graph with delegated Mail.Read.Shared in a process-scoped context.
+        Signs in to Microsoft Graph with delegated scopes in a process-scoped context.
     #>
     [CmdletBinding()]
     param(
@@ -55,13 +55,17 @@ function Invoke-DmarcMgRequest {
         [Parameter(Mandatory)]
         [string] $Uri,
 
-        [string] $Method = 'GET'
+        [string] $Method = 'GET',
+
+        # JSON request body, for PATCH.
+        [string] $Body
     )
 
     $statusCode = $null
     $headers = $null
-    $body = Invoke-MgGraphRequest -Method $Method -Uri $Uri -OutputType PSObject -SkipHttpErrorCheck `
-        -StatusCodeVariable 'statusCode' -ResponseHeadersVariable 'headers' -ErrorAction Stop
+    $request = @{ Method = $Method; Uri = $Uri; OutputType = 'PSObject'; SkipHttpErrorCheck = $true; StatusCodeVariable = 'statusCode'; ResponseHeadersVariable = 'headers'; ErrorAction = 'Stop' }
+    if ($Body) { $request.Body = $Body; $request.ContentType = 'application/json' }
+    $body = Invoke-MgGraphRequest @request
     [pscustomobject]@{
         StatusCode = [int]$statusCode
         Headers    = $headers
@@ -114,7 +118,7 @@ function Get-DmarcRetryDelay {
 function Invoke-DmarcGraphRequest {
     <#
     .SYNOPSIS
-        Sends a Graph GET with retry on throttling and, with -All, follows @odata.nextLink paging.
+        Sends a Graph request with retry on throttling and, with -All, follows @odata.nextLink paging.
 
     .DESCRIPTION
         429 (throttled), 503 and 504 are retried, honouring Retry-After and
@@ -129,14 +133,23 @@ function Invoke-DmarcGraphRequest {
         [string] $Uri,
 
         # Return the items of every page (the 'value' arrays) instead of the body.
-        [switch] $All
+        [switch] $All,
+
+        [ValidateSet('GET', 'PATCH', 'DELETE')]
+        [string] $Method = 'GET',
+
+        # Request body (serialized to JSON), for PATCH.
+        [object] $Body
     )
+
+    $mgParams = @{ Method = $Method }
+    if ($null -ne $Body) { $mgParams.Body = ConvertTo-Json -InputObject $Body -Depth 8 -Compress }
 
     $next = $Uri
     while ($next) {
         $attempt = 0
         while ($true) {
-            $response = Invoke-DmarcMgRequest -Uri $next
+            $response = Invoke-DmarcMgRequest -Uri $next @mgParams
             if ($response.StatusCode -in 429, 503, 504 -and $attempt -lt $script:PSDmarcConfig.GraphMaxRetries) {
                 $attempt++
                 $delay = Get-DmarcRetryDelay -Headers $response.Headers -Attempt $attempt

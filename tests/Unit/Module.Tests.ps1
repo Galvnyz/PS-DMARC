@@ -50,15 +50,11 @@ Describe 'Public command <_>' -ForEach @(
     }
 }
 
-Describe 'Planned commands' {
-    It '<Name> reports that it is not implemented yet' -ForEach @(
-        @{ Name = 'Remove-DmarcAssessmentAccess'; Params = @{ TenantId = [guid]::Empty; InputPath = 'TestDrive:\'; Confirm = $false } }
-    ) {
-        { & $Name @Params } | Should -Throw -ErrorId 'PSDmarc.NotImplemented*'
-    }
-
-    It 'Remove-DmarcAssessmentAccess supports -WhatIf' {
-        (Get-Command Remove-DmarcAssessmentAccess).Parameters.Keys | Should -Contain 'WhatIf'
+Describe 'Close-out command' {
+    It 'supports -WhatIf and asks before changes' {
+        $command = Get-Command Remove-DmarcAssessmentAccess
+        $command.Parameters.Keys | Should -Contain 'WhatIf'
+        $command.ScriptBlock.Attributes.Where({ $_ -is [System.Management.Automation.CmdletBindingAttribute] }).ConfirmImpact | Should -Be 'High'
     }
 }
 
