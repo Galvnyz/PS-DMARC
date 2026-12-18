@@ -28,5 +28,9 @@ function Remove-DmarcAssessmentAccess {
         [string] $InputPath
     )
 
+    if (-not $PSCmdlet.ShouldProcess("tenant $TenantId", 'Remove engagement consent grants and mailbox permissions')) {
+        return
+    }
+
     $PSCmdlet.ThrowTerminatingError((New-NotImplementedError -CommandName $MyInvocation.MyCommand.Name))
 }
