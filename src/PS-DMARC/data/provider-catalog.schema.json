@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Galvnyz/PS-DMARC/schemas/provider-catalog.schema.json",
+  "title": "PS-DMARC provider fingerprint catalog",
+  "description": "Versioned fingerprints used for deterministic sender attribution. Every entry needs a public source URL and a review interval; expired entries lower confidence instead of failing.",
+  "type": "object",
+  "required": [
+    "catalogVersion",
+    "updated",
+    "providers"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "catalogVersion": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "updated": {
+      "type": "string",
+      "format": "date"
+    },
+    "providers": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/provider"
+      }
+    }
+  },
+  "$defs": {
+    "provider": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "sources",
+        "verified",
+        "reviewIntervalDays"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*$",
+          "description": "Stable provider ID, for example microsoft-365."
+        },
+        "name": {
+          "type": "string"
+        },
+        "ptrSuffixes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Exact PTR domain suffixes, matched on label boundaries."
+        },
+        "cidrs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Published IPv4/IPv6 sending ranges."
+        },
+        "spfIncludes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "dkimSelectors": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Selector names or patterns. A selector name alone is weak evidence."
+        },
+        "dkimDomains": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "DKIM signing (d=) domains or CNAME targets of selectors operated by the provider, matched on label boundaries. A passing signature from one of these is strong evidence."
+        },
+        "returnPathPatterns": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Envelope (MAIL FROM) domains used by the provider by default, matched on label boundaries."
+        },
+        "rdapNames": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Substrings of the RDAP network name or registrant that identify the provider's own networks."
+        },
+        "shared": {
+          "type": "boolean",
+          "description": "True when the infrastructure is shared by many unrelated senders (for example a cloud host). Matches are weak evidence."
+        },
+        "sources": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "format": "uri"
+          },
+          "description": "Public documentation the fingerprints come from."
+        },
+        "verified": {
+          "type": "string",
+          "format": "date"
+        },
+        "reviewIntervalDays": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 730
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

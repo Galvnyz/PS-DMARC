@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Synthetic fixture. XXE attempt: DTD processing must be refused. -->
+<!DOCTYPE feedback [ <!ENTITY xxe SYSTEM "file:///etc/hostname"> ]>
+<feedback>
+  <report_metadata>
+    <org_name>&xxe;</org_name>
+    <report_id>synthetic-xxe-0001</report_id>
+    <date_range><begin>1796428800</begin><end>1796515199</end></date_range>
+  </report_metadata>
+  <policy_published><domain>example.org</domain><p>none</p></policy_published>
+</feedback>

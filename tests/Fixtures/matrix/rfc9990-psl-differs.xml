@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Synthetic fixture. Reserved domains and documentation IP ranges only.
+     The reporter used the Public Suffix List; the DNS tree walk gives a
+     different organizational domain, so DKIM alignment differs. -->
+<feedback xmlns="urn:ietf:params:xml:ns:dmarc-2.0">
+  <version>1.0</version>
+  <report_metadata>
+    <org_name>psl-receiver.example.com</org_name>
+    <email>dmarc-noreply@psl-receiver.example.com</email>
+    <report_id>synthetic-matrix-psl-0001</report_id>
+    <date_range>
+      <begin>1796083200</begin>
+      <end>1796169599</end>
+    </date_range>
+  </report_metadata>
+  <policy_published>
+    <domain>example.org</domain>
+    <p>none</p>
+    <adkim>r</adkim>
+    <aspf>r</aspf>
+    <discovery_method>psl</discovery_method>
+  </policy_published>
+  <record>
+    <row>
+      <source_ip>2001:db8:20::25</source_ip>
+      <count>7</count>
+      <policy_evaluated>
+        <disposition>none</disposition>
+        <dkim>pass</dkim>
+        <spf>fail</spf>
+      </policy_evaluated>
+    </row>
+    <identifiers>
+      <header_from>a.mail.example.org</header_from>
+      <envelope_from>bounce.example.com</envelope_from>
+    </identifiers>
+    <auth_results>
+      <dkim>
+        <domain>other.example.org</domain>
+        <selector>s1</selector>
+        <result>pass</result>
+      </dkim>
+      <spf>
+        <domain>bounce.example.com</domain>
+        <scope>mfrom</scope>
+        <result>pass</result>
+      </spf>
+    </auth_results>
+  </record>
+</feedback>

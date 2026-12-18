@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Synthetic fixture. Truncated XML: must be quarantined. -->
+<feedback xmlns="urn:ietf:params:xml:ns:dmarc-2.0">
+  <report_metadata>
+    <org_name>receiver.example.com</org_name>
+    <report_id>synthetic-bad-0001

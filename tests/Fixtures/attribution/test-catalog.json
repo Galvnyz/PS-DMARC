@@ -1,0 +1,31 @@
+{
+  "catalogVersion": "0.0.1",
+  "updated": "2026-12-01",
+  "providers": [
+    {
+      "id": "test-esp",
+      "name": "Test ESP",
+      "ptrSuffixes": ["mta.example.net"],
+      "cidrs": ["198.51.100.0/24"],
+      "spfIncludes": ["spf.example.net"],
+      "dkimSelectors": ["esp*"],
+      "dkimDomains": ["dkim.example.net"],
+      "returnPathPatterns": ["bounce.example.net"],
+      "sources": ["https://example.net/docs"],
+      "verified": "2026-12-01",
+      "reviewIntervalDays": 730,
+      "notes": "Synthetic test provider."
+    },
+    {
+      "id": "other-esp",
+      "name": "Other ESP",
+      "ptrSuffixes": ["out.example.com"],
+      "dkimSelectors": ["oth*"],
+      "dkimDomains": ["mail.example.com"],
+      "sources": ["https://example.com/docs"],
+      "verified": "2026-12-01",
+      "reviewIntervalDays": 730,
+      "notes": "Synthetic test provider."
+    }
+  ]
+}

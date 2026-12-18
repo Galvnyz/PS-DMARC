@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Synthetic fixture. A feedback document with no report_id and a bad count. -->
+<feedback>
+  <report_metadata>
+    <org_name>receiver.example.com</org_name>
+    <date_range><begin>1796428800</begin><end>1796515199</end></date_range>
+  </report_metadata>
+  <policy_published><domain>example.org</domain><p>none</p></policy_published>
+  <record><row><source_ip>192.0.2.1</source_ip><count>-5</count></row></record>
+</feedback>

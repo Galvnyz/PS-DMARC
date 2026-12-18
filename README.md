@@ -11,9 +11,10 @@
 
 </div>
 
-> **Status: early development (0.1.0-alpha).** The module structure, DMARC record
-> parsing and domain hygiene checks work today. Report collection, sender
-> attribution and the HTML report are planned. See the
+> **Status: early development (0.1.0-alpha).** Engagement setup, mailbox
+> collection, safe report parsing, alignment re-evaluation, sender attribution,
+> enforcement readiness and the HTML report work today and are covered by tests against synthetic data; they have not yet
+> been piloted against a real tenant. See the
 > [engineering plan](docs/engineering-plan.md).
 
 PS-DMARC helps nonprofits, regulated organizations and the people who support
@@ -57,13 +58,53 @@ Once published: `Install-Module PS-DMARC -Scope CurrentUser -AllowPrerelease`.
 
 | Command | Status | What it does |
 |---|---|---|
-| `Test-DmarcDomainHygiene` | Available | DMARC validity, legacy `pct`, `sp`/`np` coverage, SPF 10-lookup and void-lookup limits, `_report._dmarc` verification for external report mailboxes, parked-domain lockdown (`p=reject`, `v=spf1 -all`, null MX). |
+| `Initialize-DmarcAssessment` | Available | Sign-in guard, consent baseline, hygiene checks for sending and parked domains, copy-ready monitoring, `_report._dmarc` and lockdown records, and a collection checklist. |
+| `Get-DmarcAssessmentData` | Available | Reads reports from the collection mailbox (Inbox and Junk Email), stores the original attachments with SHA-256 hashes, parses and deduplicates them. `-ArrivalCheck` confirms reports are arriving; `-Path` imports saved files. |
+| `New-DmarcAssessmentReport` | Available | Offline analysis: alignment re-evaluated with the RFC 9989 tree walk, sending streams attributed from the provider catalog with evidence and confidence, readiness per domain, a print-friendly HTML report, CSV/JSON exports and an evidence manifest. |
+| `ConvertFrom-DmarcAggregateReport` | Available | Parses an RFC 9990 or RFC 7489 aggregate report (XML, ZIP or GZIP) safely. |
+| `Test-DmarcDomainHygiene` | Available | DMARC validity, legacy `pct`, `sp`/`np` coverage, SPF 10-lookup and void-lookup limits, `_report._dmarc` verification for external report mailboxes, parked-domain lockdown (`p=reject`, `v=spf1 -all`, null MX). Runs offline from a DNS snapshot. |
 | `ConvertFrom-DmarcRecord` | Available | Parses a DMARC record per RFC 9989 and flags problems. |
-| `Initialize-DmarcAssessment` | Planned | Preflight checks, proposed records and a collection checklist. |
-| `Get-DmarcAssessmentData` | Planned | Reads reports from the collection mailbox (Inbox and Junk Email). |
-| `New-DmarcAssessmentReport` | Planned | Offline analysis and a print-friendly HTML report with evidence. |
-| `Test-DmarcReadiness` | Planned | Explains what blocks the next policy stage. |
-| `Remove-DmarcAssessmentAccess` | Planned | Removes the consent grant and mailbox access created for the engagement. |
+| `Test-DmarcReadiness` | Available | Explains whether evidence supports the next policy stage (`t=y` staging, never `pct`), what blocks it, and the exact proposed record. Never changes DNS. |
+| `Add-DmarcSenderDecision` | Available | Records the organization's decision about a sending stream (approve, exception, revoke) with owner, purpose, rationale and expiry. |
+| `Add-DmarcReadinessApproval` | Available | Records the organization's approval and rollback plan for the next policy stage. |
+| `Remove-DmarcAssessmentAccess` | Available | Close-out: compares the tenant's Graph consent with the baseline, removes only the grants and scopes the engagement created (`-WhatIf`, confirms each change), lists the mailbox permission to remove, and writes a close-out record. |
+
+### A typical engagement
+
+```powershell
+$tenant = '00000000-0000-0000-0000-000000000000'   # the organization's tenant ID
+$folder = 'D:\Engagements\example'                  # approved, encrypted location
+
+# Day 0: preflight, proposed records and checklist (nothing in DNS is changed)
+Initialize-DmarcAssessment -TenantId $tenant -Domain example.org -ParkedDomain example.net `
+    -ReportAddress dmarc@example.org -OutputPath $folder
+
+# Day 2 or 3: are reports arriving?
+Get-DmarcAssessmentData -TenantId $tenant -Mailbox dmarc@example.org -ArrivalCheck -Domain example.org
+
+# Day 30: collect, then analyze offline
+Get-DmarcAssessmentData -TenantId $tenant -Mailbox dmarc@example.org -OutputPath $folder
+New-DmarcAssessmentReport -InputPath $folder
+
+# Review the streams with the organization and record what they confirm
+Add-DmarcSenderDecision -Path $folder -Organization 'Example' -Domain example.org `
+    -ProviderId mailchimp -Label confirmed-legitimate -Owner 'Communications' `
+    -Purpose 'Newsletter' -Rationale 'Confirmed with the communications lead'
+Add-DmarcReadinessApproval -Path $folder -Domain example.org -Stage quarantine-test `
+    -ApprovedBy 'IT director' -RollbackPlan 'Republish p=none; TTL is 300 seconds'
+Test-DmarcReadiness -InputPath $folder -Domain example.org -Offline
+
+# Close-out (an administrator signs in): see what would change, then do it
+Remove-DmarcAssessmentAccess -TenantId $tenant -InputPath $folder -WhatIf
+Remove-DmarcAssessmentAccess -TenantId $tenant -InputPath $folder
+```
+
+Attribution and readiness rules are in [attribution rules](docs/attribution-rules.md)
+and [readiness rules](docs/readiness-rules.md).
+
+Collection needs the `Microsoft.Graph.Authentication` module and an account
+with read access to the collection mailbox. Everything else runs offline. See
+[the engagement folder](docs/engagement-folder.md) for what is stored.
 
 ## How an engagement works
 
