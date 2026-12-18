@@ -20,6 +20,8 @@ Use only reserved values:
 | `duplicates/rfc9990-basic-resend.xml` | Same report as `rfc9990-basic` reformatted (logical duplicate) |
 | `duplicates/rfc9990-basic-conflict.xml` | Same reporter and report ID with different counts (conflicting duplicate) |
 | `duplicates/rfc9990-overlap.xml` | Same reporter, new report ID, interval overlapping `rfc9990-basic` |
+| `attribution/rfc9990-attribution.xml` | 31-day report with one row per attribution case: a provider with range, delegated selector and return path; weak-only evidence; conflicting evidence; forwarding; a mailing list; an unknown source; an IP in the organization's own SPF |
+| `attribution/test-catalog.json` | Synthetic provider catalog (`test-esp`, `other-esp`) on documentation ranges, loaded with `-CatalogPath` |
 | `hostile/*` | Malformed XML, XXE, entity expansion, a non-report, missing fields, zip and gzip bombs (64 MB of zeros), too many entries, a nested archive, truncated ZIP and GZIP |
 
 The ZIP and GZIP files are generated deterministically by

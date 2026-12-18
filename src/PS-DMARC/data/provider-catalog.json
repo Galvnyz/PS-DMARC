@@ -1,6 +1,167 @@
 {
   "$schema": "../../../schemas/provider-catalog.schema.json",
-  "catalogVersion": "0.0.0",
+  "catalogVersion": "0.1.0",
   "updated": "2026-12-18",
-  "providers": []
+  "providers": [
+    {
+      "id": "microsoft-365",
+      "name": "Microsoft 365 (Exchange Online)",
+      "ptrSuffixes": ["outbound.protection.outlook.com", "mail.protection.outlook.com"],
+      "cidrs": ["40.92.0.0/15", "40.107.0.0/16", "52.100.0.0/14", "104.47.0.0/17", "2a01:111:f400::/48", "2a01:111:f403::/48"],
+      "spfIncludes": ["spf.protection.outlook.com"],
+      "dkimSelectors": ["selector1", "selector2"],
+      "dkimDomains": ["onmicrosoft.com", "dkim.mail.microsoft"],
+      "rdapNames": ["MICROSOFT"],
+      "sources": [
+        "https://learn.microsoft.com/en-us/microsoft-365/enterprise/urls-and-ip-address-ranges",
+        "https://learn.microsoft.com/en-us/defender-office-365/email-authentication-dkim-configure"
+      ],
+      "verified": "2026-12-18",
+      "reviewIntervalDays": 180,
+      "notes": "CIDRs are Exchange Online endpoint set ID 10. DKIM selectors are CNAMEs to selectorN-<domain>._domainkey.<tenant>.onmicrosoft.com (or *.dkim.mail.microsoft for newer tenants); the signing domain is the customer's own when DKIM is enabled."
+    },
+    {
+      "id": "google-workspace",
+      "name": "Google Workspace (Gmail)",
+      "ptrSuffixes": ["google.com"],
+      "spfIncludes": ["_spf.google.com"],
+      "dkimSelectors": ["google"],
+      "dkimDomains": ["gappssmtp.com"],
+      "rdapNames": ["GOOGLE"],
+      "sources": [
+        "https://support.google.com/a/answer/10685031",
+        "https://support.google.com/a/answer/174124"
+      ],
+      "verified": "2026-12-18",
+      "reviewIntervalDays": 180,
+      "notes": "Sending ranges are published through the _spf.google.com include chain and are matched from it (recorded in the DNS snapshot) rather than copied here. Without custom DKIM, Workspace signs as <domain>.<tld>.gappssmtp.com."
+    },
+    {
+      "id": "amazon-ses",
+      "name": "Amazon SES",
+      "ptrSuffixes": ["amazonses.com"],
+      "spfIncludes": ["amazonses.com"],
+      "dkimDomains": ["amazonses.com", "dkim.amazonses.com"],
+      "returnPathPatterns": ["amazonses.com"],
+      "rdapNames": ["AMAZON"],
+      "sources": [
+        "https://docs.aws.amazon.com/ses/latest/dg/mail-from.html",
+        "https://docs.aws.amazon.com/ses/latest/dg/send-email-authentication-dkim-easy.html"
+      ],
+      "verified": "2026-12-18",
+      "reviewIntervalDays": 180,
+      "notes": "Default MAIL FROM is a Region subdomain of amazonses.com, so SPF does not align without a custom MAIL FROM domain. Easy DKIM selectors are random tokens with CNAMEs to <token>.dkim.amazonses.com. RDAP 'AMAZON' also covers AWS compute, which is shared hosting."
+    },
+    {
+      "id": "sendgrid",
+      "name": "Twilio SendGrid",
+      "ptrSuffixes": ["sendgrid.net"],
+      "spfIncludes": ["sendgrid.net"],
+      "dkimSelectors": ["s1", "s2"],
+      "dkimDomains": ["sendgrid.net", "sendgrid.info"],
+      "returnPathPatterns": ["sendgrid.net"],
+      "rdapNames": ["SENDGRID"],
+      "sources": [
+        "https://www.twilio.com/docs/sendgrid/ui/account-and-settings/how-to-set-up-domain-authentication",
+        "https://www.twilio.com/docs/sendgrid/ui/account-and-settings/spf-records"
+      ],
+      "verified": "2026-12-18",
+      "reviewIntervalDays": 180,
+      "notes": "Authenticated domains use CNAMEs s1/s2._domainkey to s1/s2.domainkey.uNNN.wl.sendgrid.net and a return-path subdomain CNAME to uNNN.wl.sendgrid.net."
+    },
+    {
+      "id": "mailchimp",
+      "name": "Mailchimp (marketing)",
+      "ptrSuffixes": ["mcsv.net", "mcdlv.net", "rsgsv.net"],
+      "spfIncludes": ["servers.mcsv.net"],
+      "dkimSelectors": ["k1", "k2", "k3"],
+      "dkimDomains": ["mcsv.net", "mcdlv.net"],
+      "returnPathPatterns": ["mcsv.net", "mcdlv.net", "rsgsv.net"],
+      "sources": [
+        "https://mailchimp.com/help/set-up-email-domain-authentication/"
+      ],
+      "verified": "2026-12-18",
+      "reviewIntervalDays": 180,
+      "notes": "Domain authentication adds k2/k3._domainkey CNAMEs to dkim2/dkim3.mcsv.net (older accounts used k1 to dkim.mcsv.net). The envelope sender stays on Mailchimp's domains, so DMARC alignment relies on DKIM."
+    },
+    {
+      "id": "mandrill",
+      "name": "Mailchimp Transactional (Mandrill)",
+      "ptrSuffixes": ["mandrillapp.com"],
+      "spfIncludes": ["spf.mandrillapp.com"],
+      "dkimSelectors": ["mte1", "mte2", "mandrill"],
+      "dkimDomains": ["mandrillapp.com"],
+      "returnPathPatterns": ["mandrillapp.com"],
+      "sources": [
+        "https://mailchimp.com/developer/transactional/docs/authentication-delivery/"
+      ],
+      "verified": "2026-12-18",
+      "reviewIntervalDays": 180,
+      "notes": "DKIM: mte1/mte2._domainkey CNAMEs to dkim1/dkim2.mandrillapp.com. Return path defaults to mandrillapp.com unless a custom return-path CNAME is set."
+    },
+    {
+      "id": "salesforce",
+      "name": "Salesforce (core platform email)",
+      "ptrSuffixes": ["salesforce.com"],
+      "spfIncludes": ["_spf.salesforce.com"],
+      "dkimDomains": ["salesforce.com"],
+      "returnPathPatterns": ["bnc.salesforce.com", "salesforce.com"],
+      "rdapNames": ["SALESFORCE"],
+      "sources": [
+        "https://help.salesforce.com/s/articleView?id=sf.emailadmin_setup_dkim_key.htm",
+        "https://help.salesforce.com/s/articleView?id=000382664"
+      ],
+      "verified": "2026-12-18",
+      "reviewIntervalDays": 180,
+      "notes": "Selectors are chosen by the customer and published as CNAMEs to Salesforce-managed keys. Bounce management uses bnc.salesforce.com as MAIL FROM. Marketing Cloud is a separate platform and is not covered by this entry."
+    },
+    {
+      "id": "hubspot",
+      "name": "HubSpot",
+      "ptrSuffixes": ["hubspotemail.net"],
+      "dkimSelectors": ["hs1-*", "hs2-*"],
+      "dkimDomains": ["hubspotemail.net"],
+      "returnPathPatterns": ["hubspotemail.net"],
+      "rdapNames": ["HUBSPOT"],
+      "sources": [
+        "https://knowledge.hubspot.com/marketing-email/manage-email-authentication-in-hubspot",
+        "https://knowledge.hubspot.com/marketing-email/set-a-custom-return-path-for-an-email-sending-domain"
+      ],
+      "verified": "2026-12-18",
+      "reviewIntervalDays": 180,
+      "notes": "Connecting a sending domain adds hs1-<id>/hs2-<id>._domainkey CNAMEs to HubSpot. Without a dedicated IP and custom return path, the envelope sender is on HubSpot's domains, so alignment relies on DKIM."
+    },
+    {
+      "id": "constant-contact",
+      "name": "Constant Contact",
+      "ptrSuffixes": ["constantcontact.com", "ccsend.com"],
+      "spfIncludes": ["spf.constantcontact.com"],
+      "dkimSelectors": ["ctct1", "ctct2"],
+      "dkimDomains": ["constantcontact.com"],
+      "returnPathPatterns": ["constantcontact.com", "ccsend.com"],
+      "sources": [
+        "https://knowledgebase.constantcontact.com/email-digital-marketing/articles/KnowledgeBase/39520-Set-Up-the-Self-Authentication-DKIM-Key-with-Your-Hosting-Provider?lang=en_US",
+        "https://knowledgebase.constantcontact.com/guides/KnowledgeBase/5629-constant-contact-authentication?lang=en_US"
+      ],
+      "verified": "2026-12-18",
+      "reviewIntervalDays": 180,
+      "notes": "Self-authentication adds ctct1/ctct2._domainkey CNAMEs. The envelope sender stays on Constant Contact's domains."
+    },
+    {
+      "id": "zendesk",
+      "name": "Zendesk",
+      "ptrSuffixes": ["zendesk.com"],
+      "spfIncludes": ["mail.zendesk.com"],
+      "dkimSelectors": ["zendesk1", "zendesk2"],
+      "dkimDomains": ["zendesk.com"],
+      "returnPathPatterns": ["zendesk.com"],
+      "sources": [
+        "https://support.zendesk.com/hc/en-us/articles/4867238761626-What-are-SPF-DNS-and-TXT-records",
+        "https://support.zendesk.com/hc/en-us/articles/4408832543770"
+      ],
+      "verified": "2026-12-18",
+      "reviewIntervalDays": 180,
+      "notes": "Digitally signing support email adds zendesk1/zendesk2._domainkey CNAMEs pointing to Zendesk."
+    }
+  ]
 }

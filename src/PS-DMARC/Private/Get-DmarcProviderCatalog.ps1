@@ -66,6 +66,7 @@ function Get-DmarcProviderCatalog {
                 DkimSelectors      = & $get 'dkimSelectors'
                 DkimDomains        = @(& $get 'dkimDomains' | ForEach-Object { $_.Trim('.').ToLowerInvariant() })
                 ReturnPathPatterns = @(& $get 'returnPathPatterns' | ForEach-Object { $_.Trim('.').ToLowerInvariant() })
+                RdapNames          = & $get 'rdapNames'
                 Sources            = & $get 'sources'
                 Verified           = $p.verified
                 ReviewIntervalDays = [int]$p.reviewIntervalDays

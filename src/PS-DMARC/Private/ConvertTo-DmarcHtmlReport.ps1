@@ -194,17 +194,54 @@ footer { margin-top: 40px; color: var(--muted); font-size: 12px; }
     & $table @('Domain', 'Messages', 'Pass', 'Fail', 'Pass rate') @($Analysis.ByDomain) $summaryCells
     & $w '</section>'
 
+    $sparkline = {
+        param($Daily)
+        $points = @($Daily.PSObject.Properties | ForEach-Object { [double]$_.Value })
+        if ($points.Count -lt 2) { return '' }
+        $max = ($points | Measure-Object -Maximum).Maximum
+        if ($max -le 0) { $max = 1 }
+        $step = 120.0 / ($points.Count - 1)
+        $coords = for ($i = 0; $i -lt $points.Count; $i++) {
+            '{0:0.#},{1:0.#}' -f ($i * $step), (22 - 20 * $points[$i] / $max)
+        }
+        "<svg width=""120"" height=""24"" viewBox=""0 0 120 24"" role=""img"" aria-label=""Daily volume""><polyline fill=""none"" stroke=""#2864ff"" stroke-width=""1.5"" points=""$($coords -join ' ')""/></svg>"
+    }
+
     if ($Streams) {
-        & $w '<section><h2>Sending streams</h2><p>Attribution (who operates the infrastructure) and authorization (whether the organization uses it) are tracked separately. Levels are rule-based, not calibrated probabilities.</p>'
+        $unknown = @($Streams | Where-Object { $_.Category -eq 'Direct' -and $_.Authorization -eq 'unknown' })
+        & $w '<section><h2>Unknown senders and trends</h2>'
+        if ($unknown.Count -gt 0) {
+            & $w "<p>$($unknown.Count) direct stream(s) have no confirmed owner. Each needs a decision (Add-DmarcSenderDecision) before enforcement.</p>"
+        }
+        & $table @('Stream', 'Authorization', 'First seen', 'Last seen', 'Messages', 'Daily volume') @($Streams) @(
+            { "<a href=""#stream-$(& $e $args[0].StreamId)"">$(& $e $args[0].Name)</a>" },
+            { & $e $args[0].Authorization },
+            { & $e $args[0].FirstSeen.Substring(0, 10) },
+            { & $e $args[0].LastSeen.Substring(0, 10) },
+            { & $n $args[0].Messages },
+            { & $sparkline $args[0].Daily }
+        )
+        & $w '</section>'
+
+        & $w '<section><h2>Sending streams</h2><p>Attribution (who operates the infrastructure) and authorization (whether the organization uses it) are tracked separately. Levels are rule-based, not calibrated probabilities. Forwarded and mailing-list mail is shown separately so it does not inflate spoofing findings.</p>'
         foreach ($stream in $Streams) {
             & $w "<h3 id=""stream-$(& $e $stream.StreamId)"">$(& $e $stream.Name) <span class=""muted"">($(& $e $stream.StreamId))</span></h3>"
-            & $w "<p>$(& $badge "Attribution: $($stream.Confidence)" 'info') $(& $badge "Authorization: $($stream.Authorization)" 'info') $(& $n $stream.Messages) messages from $(@($stream.SourceIps).Count) IP(s). $(& $e $stream.Note)</p>"
+            & $w "<p>$(& $badge "Attribution: $($stream.Confidence)" 'info') $(& $badge "Authorization: $($stream.Authorization)" $(if ($stream.Authorization -like 'confirmed-legitimate') { 'pass' } elseif ($stream.Authorization -eq 'confirmed-unauthorized') { 'fail' } else { 'warn' })) <span class=""muted"">($(& $e $stream.AuthorizationSource))</span></p>"
+            & $w "<p>$(& $n $stream.Messages) messages, $($stream.PassPercent)% DMARC pass (DKIM aligned $($stream.DkimAlignedPercent)%, SPF aligned $($stream.SpfAlignedPercent)%). Sources: <code>$(& $e ((@($stream.SourceIps) | Select-Object -First 8) -join ', '))</code>$(if (@($stream.SourceIps).Count -gt 8) { ' and ' + (@($stream.SourceIps).Count - 8) + ' more' }). From: $(& $e ($stream.HeaderFromDomains -join ', ')).</p>"
+            & $w "<p><strong>Recommended action:</strong> $(& $e $stream.Action)$(if ($stream.Note) { ' <span class=""muted"">' + (& $e $stream.Note) + '</span>' })</p>"
             & $table @('Signal', 'Rule', 'Strength', 'Detail') @($stream.Evidence) @(
                 { & $e $args[0].Signal }, { & $e $args[0].Rule }, { & $e $args[0].Strength }, { & $e $args[0].Detail }
             ) 'No matching rules.'
             if (@($stream.Conflicts).Count -gt 0) {
-                & $w "<div class=""note warn"">Conflicting evidence: $(& $e (@($stream.Conflicts) -join '; '))</div>"
+                & $w "<div class=""note warn"">Conflicting evidence, so no provider was chosen: $(& $e (@($stream.Conflicts) -join ' '))</div>"
             }
+            if (@($stream.DecisionHistory).Count -gt 0) {
+                & $w '<p class="muted">Decision history:</p>'
+                & $table @('When', 'Action', 'Label', 'Author', 'Rationale') @($stream.DecisionHistory) @(
+                    { & $e $args[0].timestamp }, { & $e $args[0].action }, { & $e $args[0].label }, { & $e $args[0].author }, { & $e $args[0].rationale }
+                )
+            }
+            & $w "<p class=""muted"">Evidence rows: $(& $e ((@($stream.RowIds) | Select-Object -First 10) -join ', '))$(if (@($stream.RowIds).Count -gt 10) { ' ...' }) (rows.csv, column RowId).</p>"
         }
         & $w '</section>'
     }

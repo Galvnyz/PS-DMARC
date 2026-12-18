@@ -35,15 +35,30 @@ on it.
 ## Provider Catalog Submissions
 
 The fingerprint catalog (`src/PS-DMARC/data/provider-catalog.json`, schema in
-`schemas/provider-catalog.schema.json`) drives sender attribution.
+`schemas/provider-catalog.schema.json`) drives sender attribution. The catalog
+and schemas are owned by the maintainers listed in `.github/CODEOWNERS`; every
+change needs their review.
 
 - Every entry needs at least one **public source URL** from the provider's own
   documentation (sending IP ranges, SPF include, DKIM setup, return-path domain).
-- Set `verified` to the date you checked the source and a `reviewIntervalDays`
-  (90-365). Expired entries lower confidence rather than failing.
-- Prefer provider-specific signals: exact PTR suffixes and published CIDRs. Do not
-  add broad cloud or hosting ranges as evidence for a single provider.
-- One provider per pull request.
+  Third-party blog posts are not enough on their own.
+- Set `verified` to the date you checked the sources and `reviewIntervalDays`
+  to **180** unless the provider changes ranges often (then 90). Entries past
+  their review date still work but count as weaker evidence, and the report
+  says so.
+- Prefer provider-specific signals: exact PTR suffixes, published CIDRs,
+  provider-owned DKIM signing domains and bounce domains. Do not add broad
+  cloud or hosting ranges as evidence for a single provider; mark shared
+  infrastructure with `"shared": true` so its ranges count as weak.
+- Try the entry first as a local catalog: save it in a file that matches the
+  schema and pass it with `New-DmarcAssessmentReport -CatalogPath`.
+- Re-verifying an entry (checking the sources again and updating `verified`)
+  is a welcome pull request on its own.
+- One provider per pull request. Bump `catalogVersion` (patch for fixes,
+  minor for new providers) and `updated`.
+
+Organization-specific decisions (which senders a customer approved) never go
+in the catalog: they belong in that engagement's `overrides.json`.
 
 ## Testing
 

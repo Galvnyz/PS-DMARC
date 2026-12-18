@@ -48,6 +48,19 @@ $script:PSDmarcConfig = [ordered]@{
 
     # Default observation window, in days.
     ObservationDays           = 30
+
+    # Readiness thresholds (docs/readiness-rules.md; proposed defaults, see issue #29).
+    AlignedPassThreshold      = 98.0   # % of a legitimate stream's messages that must pass DMARC
+    CriticalStreamPercent     = 1.0    # streams at or above this share of volume must be confirmed
+    MaxUnexplainedFailPercent = 2.0    # % of all messages failing in unknown streams that is tolerated
+    MinimumObservationDays    = 30
 }
+
+# RDAP registrant names that mean shared cloud or hosting infrastructure:
+# a match is weak evidence because anyone can rent these networks.
+$script:PSDmarcHostingNetworks = @(
+    'AMAZON', 'AWS', 'GOOGLE CLOUD', 'GOOGLE LLC', 'MICROSOFT', 'AZURE', 'DIGITALOCEAN', 'OVH', 'HETZNER',
+    'LINODE', 'AKAMAI', 'CLOUDFLARE', 'ORACLE', 'ALIBABA', 'VULTR', 'CHOOPA', 'SCALEWAY', 'CONTABO', 'IONOS'
+)
 
 Export-ModuleMember -Function $public.BaseName

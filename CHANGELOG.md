@@ -6,6 +6,16 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added (v0.3 attribution and readiness)
+
+- Provider catalog with 10 verified providers, `dkimDomains`, `rdapNames` and `shared` fields, review expiry, and local catalogs (`-CatalogPath`).
+- Deterministic sender attribution: published ranges, provider SPF ranges, forward-confirmed PTR, return path, DKIM signing domain and selector delegation, optional RDAP (`-EnrichmentPolicy Rdap`, cached for offline replay). Levels high/medium/low/unknown; conflicting evidence stays unknown.
+- Forwarded mail and mailing lists are recognized and reported apart from direct senders.
+- Organization overrides (`schemas/organization-overrides.schema.json`): `Add-DmarcSenderDecision` and `Add-DmarcReadinessApproval`, with history, expiry and revocation.
+- `Test-DmarcReadiness`: observation window, critical streams, legitimate alignment, anomalies, DNS validity and approval checks, with a proposed record using `t=y`.
+- Report sections for streams, evidence, conflicts, decision history, unknown-sender trends and readiness; `streams.csv`/`streams.json`/`readiness.json` exports.
+- `docs/attribution-rules.md` and `docs/readiness-rules.md` (proposed defaults).
+
 ### Added (v0.2 MVP)
 
 - `ConvertFrom-DmarcAggregateReport`: parses RFC 9990 and legacy RFC 7489 aggregate reports, including `discovery_method`, `testing`, `np`, `psd`, policy overrides and multiple DKIM signatures.

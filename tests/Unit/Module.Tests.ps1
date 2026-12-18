@@ -37,6 +37,8 @@ Describe 'Public command <_>' -ForEach @(
     'Remove-DmarcAssessmentAccess'
     'ConvertFrom-DmarcRecord'
     'ConvertFrom-DmarcAggregateReport'
+    'Add-DmarcSenderDecision'
+    'Add-DmarcReadinessApproval'
 ) {
     It 'has comment-based help with a synopsis' {
         (Get-Help $_).Synopsis | Should -Not -BeNullOrEmpty
@@ -50,7 +52,6 @@ Describe 'Public command <_>' -ForEach @(
 
 Describe 'Planned commands' {
     It '<Name> reports that it is not implemented yet' -ForEach @(
-        @{ Name = 'Test-DmarcReadiness';        Params = @{ InputPath = 'TestDrive:\'; Domain = 'example.org' } }
         @{ Name = 'Remove-DmarcAssessmentAccess'; Params = @{ TenantId = [guid]::Empty; InputPath = 'TestDrive:\'; Confirm = $false } }
     ) {
         { & $Name @Params } | Should -Throw -ErrorId 'PSDmarc.NotImplemented*'
@@ -65,6 +66,12 @@ Describe 'Shipped schemas' {
     It 'ships an identical copy of the provider catalog schema' {
         $repo = Get-Content (Join-Path $PSScriptRoot '..' '..' 'schemas' 'provider-catalog.schema.json') -Raw
         $shipped = Get-Content (Join-Path $script:SourceRoot 'data' 'provider-catalog.schema.json') -Raw
+        $shipped | Should -Be $repo
+    }
+
+    It 'ships an identical copy of the organization overrides schema' {
+        $repo = Get-Content (Join-Path $PSScriptRoot '..' '..' 'schemas' 'organization-overrides.schema.json') -Raw
+        $shipped = Get-Content (Join-Path $script:SourceRoot 'data' 'organization-overrides.schema.json') -Raw
         $shipped | Should -Be $repo
     }
 }
