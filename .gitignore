@@ -24,6 +24,10 @@ output/
 # Synthetic fixtures may use any of the extensions above
 !tests/Fixtures/**
 
+# Working documents kept beside the repo (for example the original plan .docx)
+*.docx
+~$*
+
 # Credentials and certificates
 .env
 .env.*
