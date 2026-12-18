@@ -31,11 +31,19 @@ function Test-DmarcDomainHygiene {
         record strings. Defaults to live DNS. Pass a snapshot-backed resolver to
         re-run checks offline.
 
+    .PARAMETER DnsSnapshotPath
+        Answer every DNS query from a recorded snapshot (dns/snapshot.json in
+        an engagement folder) instead of live DNS. Fully offline; names not in
+        the snapshot are treated as having no record.
+
     .EXAMPLE
         Test-DmarcDomainHygiene -Domain example.org
 
     .EXAMPLE
         Test-DmarcDomainHygiene -Domain example.net -Parked -ReportAddress dmarc@example.org
+
+    .EXAMPLE
+        Test-DmarcDomainHygiene -Domain example.org -DnsSnapshotPath D:\Engagements\example\dns\snapshot.json
 
     .OUTPUTS
         PSDmarc.DomainHygieneResult
@@ -52,8 +60,16 @@ function Test-DmarcDomainHygiene {
         [ValidatePattern('^[^@\s;,]+@[A-Za-z0-9.-]+$')]
         [string] $ReportAddress,
 
-        [scriptblock] $Resolver = { param($Name, $Type) Resolve-DmarcDnsRecord -Name $Name -Type $Type }
+        [scriptblock] $Resolver = { param($Name, $Type) Resolve-DmarcDnsRecord -Name $Name -Type $Type },
+
+        [string] $DnsSnapshotPath
     )
+
+    begin {
+        if ($DnsSnapshotPath) {
+            $Resolver = (New-DmarcSnapshotResolver -Path $DnsSnapshotPath).Resolver
+        }
+    }
 
     process {
         foreach ($name in $Domain) {

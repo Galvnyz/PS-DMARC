@@ -3,7 +3,7 @@
 
 BeforeDiscovery {
     $script:FixtureFiles = Get-ChildItem (Join-Path $PSScriptRoot '..' 'Fixtures') -Recurse -File -Include '*.xml', '*.json' |
-        ForEach-Object { @{ Path = $_.FullName; Name = $_.Name } }
+        ForEach-Object { @{ Path = $_.FullName; Name = $_.Name; Hostile = ($_.Directory.Name -eq 'hostile') } }
 }
 
 Describe 'Fixture <Name>' -ForEach $script:FixtureFiles {
@@ -25,7 +25,8 @@ Describe 'Fixture <Name>' -ForEach $script:FixtureFiles {
         $bad | Should -BeNullOrEmpty
     }
 
-    It 'parses as XML with DTD processing prohibited' -Skip:($Name -notlike '*.xml') {
+    # Hostile fixtures are meant to fail; their tests are in Expand-DmarcReportAttachment.Tests.ps1.
+    It 'parses as XML with DTD processing prohibited' -Skip:($Name -notlike '*.xml' -or $Hostile) {
         $settings = [System.Xml.XmlReaderSettings]::new()
         $settings.DtdProcessing = [System.Xml.DtdProcessing]::Prohibit
         $settings.XmlResolver = $null

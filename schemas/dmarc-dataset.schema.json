@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Galvnyz/PS-DMARC/schemas/dmarc-dataset.schema.json",
+  "title": "PS-DMARC normalized dataset",
+  "description": "normalized/dataset.json in an engagement folder: parsed aggregate reports after safe unpacking and deduplication. Rebuilt from raw/ evidence with no network access.",
+  "type": "object",
+  "required": ["SchemaVersion", "GeneratedAt", "Tool", "RulesetVersion", "Summary", "Reports", "Quarantine", "Decisions"],
+  "additionalProperties": false,
+  "properties": {
+    "SchemaVersion": { "const": "1.0" },
+    "GeneratedAt": { "$ref": "#/$defs/timestamp" },
+    "Tool": {
+      "type": "object",
+      "required": ["Name", "Version"],
+      "properties": { "Name": { "const": "PS-DMARC" }, "Version": { "type": "string" } }
+    },
+    "RulesetVersion": { "type": "string" },
+    "Summary": {
+      "type": "object",
+      "required": ["EvidenceFiles", "Quarantined", "Reports", "IncludedReports", "Rows", "Messages"],
+      "additionalProperties": false,
+      "properties": {
+        "EvidenceFiles": { "type": "integer", "minimum": 0 },
+        "Quarantined": { "type": "integer", "minimum": 0 },
+        "Reports": { "type": "integer", "minimum": 0 },
+        "IncludedReports": { "type": "integer", "minimum": 0 },
+        "Rows": { "type": "integer", "minimum": 0 },
+        "Messages": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "Reports": { "type": "array", "items": { "$ref": "#/$defs/report" } },
+    "Quarantine": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["Sha256", "FileName", "Path", "Reason"],
+        "properties": {
+          "Sha256": { "$ref": "#/$defs/sha256" },
+          "FileName": { "type": "string" },
+          "Path": { "type": "string" },
+          "Reason": { "type": "string" }
+        }
+      }
+    },
+    "Decisions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["Decision", "Key", "Detail"],
+        "properties": {
+          "Decision": { "enum": ["ExactDuplicate", "LogicalDuplicate", "ConflictingDuplicate", "OverlappingInterval"] },
+          "Key": { "type": "string" },
+          "Kept": { "type": ["string", "null"] },
+          "Dropped": { "type": ["string", "null"] },
+          "Detail": { "type": "string" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "timestamp": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$" },
+    "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "nullableString": { "type": ["string", "null"] },
+    "report": {
+      "type": "object",
+      "required": ["Format", "OrgName", "ReportId", "Begin", "End", "Errors", "Policy", "Rows", "RowCount", "MessageCount", "EvidenceSha256", "Key", "Included", "Flags"],
+      "properties": {
+        "Format": { "enum": ["rfc9990", "rfc7489"] },
+        "FormatVersion": { "$ref": "#/$defs/nullableString" },
+        "OrgName": { "type": "string", "minLength": 1 },
+        "Email": { "$ref": "#/$defs/nullableString" },
+        "ExtraContactInfo": { "$ref": "#/$defs/nullableString" },
+        "ReportId": { "type": "string", "minLength": 1 },
+        "Begin": { "$ref": "#/$defs/timestamp" },
+        "End": { "$ref": "#/$defs/timestamp" },
+        "Errors": { "type": "array", "items": { "type": "string" } },
+        "Generator": { "$ref": "#/$defs/nullableString" },
+        "Policy": {
+          "type": "object",
+          "required": ["Domain"],
+          "properties": {
+            "Domain": { "type": "string", "minLength": 1 },
+            "P": { "$ref": "#/$defs/nullableString" },
+            "Sp": { "$ref": "#/$defs/nullableString" },
+            "Np": { "$ref": "#/$defs/nullableString" },
+            "Adkim": { "$ref": "#/$defs/nullableString" },
+            "Aspf": { "$ref": "#/$defs/nullableString" },
+            "Testing": { "$ref": "#/$defs/nullableString" },
+            "DiscoveryMethod": { "$ref": "#/$defs/nullableString" },
+            "Psd": { "$ref": "#/$defs/nullableString" },
+            "Pct": { "$ref": "#/$defs/nullableString" },
+            "Fo": { "$ref": "#/$defs/nullableString" }
+          }
+        },
+        "Rows": { "type": "array", "items": { "$ref": "#/$defs/row" } },
+        "RowCount": { "type": "integer", "minimum": 0 },
+        "MessageCount": { "type": "integer", "minimum": 0 },
+        "DocumentName": { "type": "string" },
+        "EvidenceSha256": { "$ref": "#/$defs/sha256" },
+        "Key": { "type": "string" },
+        "Included": { "type": "boolean" },
+        "DuplicateOf": { "anyOf": [{ "$ref": "#/$defs/sha256" }, { "type": "null" }] },
+        "Flags": { "type": "array", "items": { "enum": ["LogicalDuplicate", "ConflictingDuplicate", "OverlappingInterval"] } }
+      }
+    },
+    "row": {
+      "type": "object",
+      "required": ["SourceIp", "Count", "HeaderFrom", "Dkim", "Spf", "Overrides"],
+      "properties": {
+        "SourceIp": { "type": "string" },
+        "Count": { "type": "integer", "minimum": 0 },
+        "Disposition": { "$ref": "#/$defs/nullableString" },
+        "DkimEvaluated": { "$ref": "#/$defs/nullableString" },
+        "SpfEvaluated": { "$ref": "#/$defs/nullableString" },
+        "Overrides": {
+          "type": "array",
+          "items": { "type": "object", "properties": { "Type": { "$ref": "#/$defs/nullableString" }, "Comment": { "$ref": "#/$defs/nullableString" } } }
+        },
+        "HeaderFrom": { "type": "string" },
+        "EnvelopeFrom": { "$ref": "#/$defs/nullableString" },
+        "EnvelopeTo": { "$ref": "#/$defs/nullableString" },
+        "Dkim": {
+          "type": "array",
+          "items": { "type": "object", "properties": { "Domain": { "$ref": "#/$defs/nullableString" }, "Selector": { "$ref": "#/$defs/nullableString" }, "Result": { "$ref": "#/$defs/nullableString" }, "HumanResult": { "$ref": "#/$defs/nullableString" } } }
+        },
+        "Spf": {
+          "type": "array",
+          "items": { "type": "object", "properties": { "Domain": { "$ref": "#/$defs/nullableString" }, "Scope": { "$ref": "#/$defs/nullableString" }, "Result": { "$ref": "#/$defs/nullableString" }, "HumanResult": { "$ref": "#/$defs/nullableString" } } }
+        }
+      }
+    }
+  }
+}

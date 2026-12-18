@@ -14,3 +14,13 @@ Use only reserved values:
 |---|---|
 | `aggregate/rfc9990-basic.xml` | RFC 9990 namespace, `discovery_method`, `np`/`testing`, aligned and unaligned rows, IPv6 |
 | `aggregate/rfc7489-legacy.xml` | Legacy format with `pct`, no namespace |
+| `aggregate/rfc9990-multirow.xml` | Several rows, multiple DKIM signatures, `forwarded`/`mailing_list` overrides, `psl` discovery, `testing=y`, strict `adkim`, a receiver error |
+| `aggregate/rfc7489-multirow.xml` | Legacy multi-row with IPv6 and SPF results without `scope` |
+| `archives/*` | The reports above wrapped in GZIP and ZIP, named like real report attachments |
+| `duplicates/rfc9990-basic-resend.xml` | Same report as `rfc9990-basic` reformatted (logical duplicate) |
+| `duplicates/rfc9990-basic-conflict.xml` | Same reporter and report ID with different counts (conflicting duplicate) |
+| `duplicates/rfc9990-overlap.xml` | Same reporter, new report ID, interval overlapping `rfc9990-basic` |
+| `hostile/*` | Malformed XML, XXE, entity expansion, a non-report, missing fields, zip and gzip bombs (64 MB of zeros), too many entries, a nested archive, truncated ZIP and GZIP |
+
+The ZIP and GZIP files are generated deterministically by
+`New-ArchiveFixtures.ps1`; re-run it after changing an XML fixture.
