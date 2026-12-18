@@ -1,0 +1,142 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '0 6 * * 1'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PESTER_VERSION: '5.7.1'
+
+jobs:
+  quality-gates:
+    name: Quality Gates
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install modules
+        shell: pwsh
+        run: |
+          if (-not (Get-PSRepository -Name PSGallery -ErrorAction SilentlyContinue)) {
+            Register-PSRepository -Default -ErrorAction Stop
+          }
+          Set-PSRepository -Name PSGallery -InstallationPolicy Trusted -ErrorAction Stop
+          Install-Module PSScriptAnalyzer -Force -Scope CurrentUser
+
+      - name: PSScriptAnalyzer
+        shell: pwsh
+        run: |
+          $results = Invoke-ScriptAnalyzer -Path ./src/PS-DMARC -Settings ./PSScriptAnalyzerSettings.psd1 -Recurse
+          $results | Format-Table RuleName, Severity, ScriptName, Line, Message -AutoSize -Wrap
+
+          $errors = @($results | Where-Object { $_.Severity -in 'Error', 'Warning' })
+          if ($errors.Count -gt 0) {
+            Write-Error "$($errors.Count) PSScriptAnalyzer issue(s) found"
+            exit 1
+          }
+          Write-Host "PSScriptAnalyzer: All checks passed" -ForegroundColor Green
+
+      - name: Validate JSON data against schema
+        shell: pwsh
+        run: |
+          $schema = Get-Content ./schemas/provider-catalog.schema.json -Raw
+          $catalog = Get-Content ./src/PS-DMARC/data/provider-catalog.json -Raw
+          if (-not (Test-Json -Json $catalog -Schema $schema)) {
+            Write-Error 'provider-catalog.json does not match its schema'
+            exit 1
+          }
+          Write-Host 'Provider catalog matches schema' -ForegroundColor Green
+
+      - name: Version consistency
+        shell: pwsh
+        run: |
+          $manifest = Import-PowerShellDataFile -Path ./src/PS-DMARC/PS-DMARC.psd1
+          $expected = $manifest.ModuleVersion
+          $esc = [regex]::Escape($expected)
+          $failures = @()
+
+          if ((Get-Content ./README.md -Raw) -notmatch "version-$esc-") { $failures += 'README.md badge' }
+          if ((Get-Content ./CHANGELOG.md -Raw) -notmatch "## \[$esc\]") { $failures += 'CHANGELOG.md section' }
+
+          if ($failures.Count -gt 0) {
+            $failures | ForEach-Object { Write-Host "  - $_" -ForegroundColor Yellow }
+            Write-Error "$($failures.Count) version issue(s) found for $expected"
+            exit 1
+          }
+          Write-Host "Version consistency: $expected" -ForegroundColor Green
+
+  test:
+    name: Pester (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Pester
+        shell: pwsh
+        run: |
+          if (-not (Get-PSRepository -Name PSGallery -ErrorAction SilentlyContinue)) {
+            Register-PSRepository -Default -ErrorAction Stop
+          }
+          Set-PSRepository -Name PSGallery -InstallationPolicy Trusted -ErrorAction Stop
+          Install-Module Pester -Force -Scope CurrentUser -RequiredVersion $env:PESTER_VERSION
+
+      - name: Run Pester
+        shell: pwsh
+        run: |
+          if ($PSVersionTable.PSVersion -lt [version]'7.6') { throw "CI requires PowerShell 7.6+, runner has $($PSVersionTable.PSVersion)" }
+          Import-Module Pester -RequiredVersion $env:PESTER_VERSION -Force
+          $config = New-PesterConfiguration
+          $config.Run.Path = './tests'
+          $config.Run.Exit = $true
+          $config.TestResult.Enabled = $true
+          $config.TestResult.OutputPath = './test-results.xml'
+          $config.TestResult.OutputFormat = 'NUnitXml'
+          $config.CodeCoverage.Enabled = $IsWindows
+          $config.CodeCoverage.Path = @('./src/PS-DMARC/Public', './src/PS-DMARC/Private')
+          $config.CodeCoverage.OutputPath = './coverage.xml'
+          $config.CodeCoverage.OutputFormat = 'JaCoCo'
+          $config.Output.Verbosity = 'Detailed'
+          Invoke-Pester -Configuration $config
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results-${{ matrix.os }}
+          path: |
+            test-results.xml
+            coverage.xml
+          if-no-files-found: ignore
+
+  ci-status:
+    name: CI
+    needs: [quality-gates, test]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check results
+        run: |
+          qg="${{ needs.quality-gates.result }}"
+          t="${{ needs.test.result }}"
+          if [[ "$qg" == "success" && "$t" == "success" ]]; then
+            echo "CI passed"
+          else
+            echo "CI failed (quality-gates=$qg, test=$t)"
+            exit 1
+          fi

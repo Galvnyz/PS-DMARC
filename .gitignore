@@ -1,0 +1,63 @@
+# AI assistants
+.claude/
+.cursor/
+.copilot/
+.codeium/
+.windsurf/
+.aider*
+.continue/
+.cursorrules
+.claudeignore
+.playwright-mcp/
+
+# Engagement output: real DMARC reports and evidence must never be committed
+PS-DMARC-Output/
+Engagements/
+evidence/
+output/
+*.xml.gz
+*.zip
+*.eml
+*.msg
+# Real aggregate reports dropped at the repo root by mistake
+/*.xml
+# Synthetic fixtures may use any of the extensions above
+!tests/Fixtures/**
+
+# Credentials and certificates
+.env
+.env.*
+*.pfx
+*.pem
+*.key
+*.p12
+*.cer
+secrets.json
+credentials.json
+
+# Temp files
+_tmp*.ps1
+_run*.ps1
+*.tmp
+*~
+
+# OS artifacts
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# PowerShell artifacts
+PSScriptAnalyzerResults.*
+test-results.xml
+testResults.xml
+coverage.xml
+*.clixml
+*_transcript_*.txt
+Modules/
+
+# IDE
+.vscode/
+.vs/
+*.code-workspace
+*.suo
+*.user

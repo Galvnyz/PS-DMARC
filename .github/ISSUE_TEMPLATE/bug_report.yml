@@ -1,0 +1,36 @@
+name: Bug report
+description: Report a bug or unexpected behavior
+title: "fix: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Do not paste real DMARC reports, tenant IDs, mailbox addresses or IP addresses.**
+        Replace them with `example.org` and documentation ranges such as `192.0.2.0/24`.
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: What you ran, what you expected and what happened instead. Include error messages.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      render: powershell
+  - type: input
+    id: version
+    attributes:
+      label: PS-DMARC version
+      placeholder: (Get-Module PS-DMARC).Version
+    validations:
+      required: true
+  - type: input
+    id: pwsh
+    attributes:
+      label: PowerShell version and OS
+      placeholder: 7.6.1 on Windows 11
+    validations:
+      required: true

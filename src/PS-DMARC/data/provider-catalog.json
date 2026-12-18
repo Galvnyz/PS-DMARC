@@ -1,0 +1,6 @@
+{
+  "$schema": "../../../schemas/provider-catalog.schema.json",
+  "catalogVersion": "0.0.0",
+  "updated": "2026-12-18",
+  "providers": []
+}
