@@ -1,0 +1,27 @@
+# Dependabot configuration for PS-DMARC
+# Docs: https://docs.github.com/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file
+#
+# Scope: GitHub Actions workflow pins. PowerShell Gallery modules are not
+# covered (Dependabot has no PowerShell ecosystem); Pester and
+# PSScriptAnalyzer versions are pinned in the workflows instead.
+
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "America/New_York"
+    labels:
+      - "dependencies"
+      - "chore"
+    commit-message:
+      prefix: "chore"
+      include: "scope"
+    groups:
+      actions-minor-and-patch:
+        update-types:
+          - "minor"
+          - "patch"

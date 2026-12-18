@@ -1,0 +1,24 @@
+name: Sender provider fingerprint
+description: Ask for a mail-sending service to be added to the provider catalog
+title: "catalog: "
+labels: [provider-catalog]
+body:
+  - type: input
+    id: provider
+    attributes:
+      label: Provider name
+      placeholder: Example Mailer
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: Public documentation
+      description: Links to the provider's own docs for sending IP ranges, SPF include, DKIM setup or return-path domain. Required.
+    validations:
+      required: true
+  - type: textarea
+    id: signals
+    attributes:
+      label: Fingerprints
+      description: PTR suffixes, CIDRs, SPF includes, DKIM selectors, return-path patterns.

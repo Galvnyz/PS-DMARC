@@ -1,0 +1,9 @@
+# Default owner for everything
+* @Daren9m
+
+# Sender attribution data and schema
+/src/PS-DMARC/data/ @Daren9m
+/schemas/ @Daren9m
+
+# CI and repo config
+/.github/ @Daren9m
